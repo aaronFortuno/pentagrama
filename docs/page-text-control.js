@@ -3,6 +3,7 @@ import { iconMarkup } from './icons.js?v=2.8.4';
 import { showPopover } from './motion.js?v=2.8.4';
 import { enhanceNumberInputs } from './number-input.js?v=2.8.4';
 import { TEXT_FAMILIES, mmToPoints, pointsToMm } from './engine/text-style.js?v=2.8.4';
+import { printFontField } from './ortografi-base/print-controls.js?v=2.8.4';
 
 const alignments = ['left', 'center', 'right'], icons = ['text-align-start', 'text-align-center', 'text-align-end'];
 const fontNames = { serif: 'Noto Serif', sans: 'Noto Sans', lora: 'Editorial' };
@@ -18,13 +19,13 @@ export function bindPageTextControl({ read, change, t, onOpen, beginEdit, finish
   const panel = document.createElement('div'); panel.id = 'text-format-panel'; panel.className = 'text-format-popover scroll-panel'; panel.hidden = true;
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-labelledby', 'text-format-heading');
   panel.innerHTML = `<div class="text-format-heading"><h3 id="text-format-heading"></h3><button type="button" class="icon-button" data-format-close>${iconMarkup('x')}</button></div>
-    <div class="text-format-fonts" role="group" aria-labelledby="text-font-label"><span id="text-font-label" class="sr-only"></span>${TEXT_FAMILIES.map(family => `<button type="button" data-font-family="${family}" aria-pressed="false"><span class="font-sample" data-family="${family}" aria-hidden="true">Aa</span><span>${fontNames[family]}</span></button>`).join('')}</div>
+    <div class="of-print-controls">${printFontField({ id: 'text-font-family', options: TEXT_FAMILIES.map(family => `<option value="${family}">${fontNames[family]}</option>`).join('') })}</div>
     <div class="text-format-row"><label for="text-font-size" id="text-size-label"></label><input type="number" id="text-font-size" min="6" max="48" step="0.1" data-increment="1" data-unit="pt"></div>
     <div class="text-format-toolbar"><div class="text-format-toggles" role="group">${['bold', 'italic', 'underline'].map(key => `<button type="button" class="icon-button" data-text-style="${key}" aria-pressed="false">${iconMarkup(key)}</button>`).join('')}</div><div class="text-format-alignments" role="group">${alignments.map((align, i) => `<button type="button" class="icon-button" data-text-align="${align}" aria-pressed="false">${iconMarkup(icons[i])}</button>`).join('')}</div></div>
     <p class="text-format-hint"></p>`;
   document.body.append(panel);
   bindPopoverFocus(panel, { trigger: () => trigger(), close: () => close() });
-  const sizeInput = $('text-font-size'); let active;
+  const sizeInput = $('text-font-size'), fontInput = $('text-font-family'); let active;
   const trigger = () => buttons.find(button => button.dataset.pageFormat === active);
   function close(returnFocus = false) {
     if (!active) return;
@@ -39,7 +40,7 @@ export function bindPageTextControl({ read, change, t, onOpen, beginEdit, finish
     panel.style.width = `${width}px`;
     panel.style.left = `${Math.max(12, Math.min(rect.right + 8 + width <= innerWidth - 12 ? rect.right + 8 : rect.right - width, innerWidth - width - 12))}px`;
     panel.style.top = `${Math.max(12, Math.min(rect.top, innerHeight - panel.offsetHeight - 12))}px`;
-    panel.hidden = wasHidden; showPopover(panel, true); panel.querySelector('[data-font-family][aria-pressed=true]').focus({ preventScroll: true });
+    panel.hidden = wasHidden; showPopover(panel, true); fontInput.focus({ preventScroll: true });
   }
   for (const button of buttons) button.addEventListener('click', () => open(button));
   function updateStyle(patch) {
@@ -49,10 +50,10 @@ export function bindPageTextControl({ read, change, t, onOpen, beginEdit, finish
   panel.addEventListener('click', event => {
     const button = event.target.closest('button'); if (!button || !active) return;
     if (button.hasAttribute('data-format-close')) { close(true); return; }
-    if (button.dataset.fontFamily) { finishEdit?.(); updateStyle({ family: button.dataset.fontFamily }); }
     if (button.dataset.textStyle) { finishEdit?.(); const key = button.dataset.textStyle; updateStyle({ [key]: !read().pageText[active + 'Style'][key] }); }
     if (button.dataset.textAlign) { finishEdit?.(); change({ [active + 'Align']: button.dataset.textAlign }); }
   });
+  fontInput.addEventListener('change', () => { finishEdit?.(); updateStyle({ family: fontInput.value }); });
   sizeInput.addEventListener('input', () => {
     if (sizeInput.value === '' || !sizeInput.validity.valid) return;
     beginEdit?.(sizeInput); updateStyle({ size: pointsToMm(Number(sizeInput.value)) });
@@ -74,12 +75,12 @@ export function bindPageTextControl({ read, change, t, onOpen, beginEdit, finish
     if (!active) return;
     const style = settings.pageText[active + 'Style'];
     $('text-format-heading').textContent = t('formatField', { field: t(fieldLabels[active]) });
-    $('text-font-label').textContent = t('textTypeface'); $('text-size-label').textContent = t('textSize');
+    fontInput.labels[0].querySelector('span').textContent = t('textTypeface'); $('text-size-label').textContent = t('textSize');
     label(panel.querySelector('[data-format-close]'), t('close'));
     panel.querySelector('.text-format-hint').textContent = t('textStyleSavedHint');
     panel.querySelector('.text-format-toggles').setAttribute('aria-label', t('textStyle'));
     panel.querySelector('.text-format-alignments').setAttribute('aria-label', t('textAlignment'));
-    panel.querySelectorAll('[data-font-family]').forEach(button => { button.setAttribute('aria-pressed', String(button.dataset.fontFamily === style.family)); });
+    fontInput.value = style.family;
     panel.querySelectorAll('[data-text-style]').forEach(button => { label(button, t('text_' + button.dataset.textStyle)); button.setAttribute('aria-pressed', String(style[button.dataset.textStyle])); });
     panel.querySelectorAll('[data-text-align]').forEach(button => { label(button, t('alignment_' + button.dataset.textAlign)); button.setAttribute('aria-pressed', String(button.dataset.textAlign === settings.pageText[active + 'Align'])); });
     if (force || document.activeElement !== sizeInput) sizeInput.value = String(Number(mmToPoints(style.size).toFixed(1)));

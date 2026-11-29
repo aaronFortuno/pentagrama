@@ -14,6 +14,9 @@
 @font-face{font-family:"Pentagrama Text";src:url("./vendor/noto-serif-extralight.woff2") format("woff2");font-style:normal;font-weight:200;font-display:block}
 :root{--bg:#f6f5f1;--ink:#292d29;--muted:#737b6b;--line:#dedfd8;--accent:#bd4932;--panel:#eeeee8;--motion-duration:220ms;--motion-ease:cubic-bezier(.2,.7,.2,1);font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none;--page-width:210mm;--page-height:297mm}
 .template-catalog-link{margin-left:12px;color:inherit;font-size:inherit;text-underline-offset:3px}
+:root{--of-text:var(--ink);--of-border:var(--line);--of-surface:var(--bg);--of-accent:var(--accent);--of-muted:var(--muted);--of-ui-font:Inter,"Segoe UI",Arial,sans-serif;--of-motion:var(--motion-duration)}
+.margins-controls [hidden]{display:none!important}
+.margins-controls #a4-margin-sides{margin-block-start:0}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{overflow:hidden}
@@ -633,13 +636,7 @@ body>#print-root{display:block!important;width:auto;height:auto;overflow:visible
 .text-format-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .text-format-heading h3{font-size:12px;line-height:1.4;font-weight:600}
 .text-format-heading .icon-button{width:28px;height:28px;padding:5px}
-.text-format-fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.text-format-fonts button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:8px 3px;border:1px solid #d8d6ce;border-radius:4px;background:#fcfcf8;color:var(--muted);font-size:10px}
 .text-format-popover button[aria-pressed=true]{border-color:#bd4932;color:#963c28;background:#bd49320b;box-shadow:inset 0 0 0 .5px #bd4932}
-.font-sample{font-size:24px;line-height:1.1;font-weight:400}
-.font-sample[data-family=serif]{font-family:'Pentagrama Text',serif;font-weight:200}
-.font-sample[data-family=sans]{font-family:'Pentagrama Sans',sans-serif}
-.font-sample[data-family=lora]{font-family:'Pentagrama Editorial',serif}
 .text-format-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px}
 .text-format-row>label{font-size:11px;font-weight:400}
 .text-format-row .number-control{width:100px;height:36px;border:1px solid #d8d6ce;border-radius:4px;background:#fcfcf8}
@@ -648,7 +645,7 @@ body>#print-root{display:block!important;width:auto;height:auto;overflow:visible
 .text-format-toggles,.text-format-alignments{display:flex;gap:4px}
 .text-format-toolbar .icon-button{width:36px;height:36px;padding:8px;border:1px solid #d8d6ce;border-radius:4px;background:#fcfcf8}
 .text-format-hint{margin-top:12px;color:var(--muted);font-size:10px;line-height:1.5}
-@media(max-width:760px){.text-format-toolbar .icon-button{height:40px;width:40px}.text-format-toolbar{gap:6px}.text-format-toggles,.text-format-alignments{gap:2px}.text-format-row .number-control{height:40px}.text-format-fonts button{padding-block:10px}.text-format-heading h3{font-size:13px}.text-format-row>label,.text-format-hint{font-size:11px}}
+@media(max-width:760px){.text-format-toolbar .icon-button{height:40px;width:40px}.text-format-toolbar{gap:6px}.text-format-toggles,.text-format-alignments{gap:2px}.text-format-row .number-control{height:40px}.text-format-heading h3{font-size:13px}.text-format-row>label,.text-format-hint{font-size:11px}}
 @media print{.text-format-popover{display:none!important}}
 .footer-media-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .footer-media-toolbar .text-button{display:inline-flex;align-items:center;gap:5px;font-size:10px;min-height:28px}

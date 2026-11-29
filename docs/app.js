@@ -31,6 +31,7 @@ import { createDocument } from './engine/document.js?v=2.8.4';
 import { renderSvgPage } from './engine/svg.js?v=2.8.4';
 import { renderPrintDocument } from './engine/print.js?v=2.8.4';
 import { RELEASE, RELEASE_DATES } from './release.js?v=2.8.4';
+import { printMarginDefaults } from './ortografi-base/print-controls.js?v=2.8.4';
 
 const $ = id => document.getElementById(id);
 const SETTINGS_KEY = 'pentagrama.settings.v2', BASELINE_KEY = 'pentagrama.settings-baseline.v1', LIBRARY_KEY = 'pentagrama.library.v1', LANGUAGE_KEY = 'pentagrama.language.v1', SIDEBAR_KEY = 'pentagrama.sidebar.v1';
@@ -39,8 +40,9 @@ function read(key, fallback) { try { const value = localStorage.getItem(key); re
 function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
 function editorSettings(value) { return bookMargins(normalizeSettings(value)); }
 let preferredTextStyle = textPreferences(read(TEXT_PREFERENCES_KEY, {}));
-let settings = editorSettings(read(SETTINGS_KEY, read('pentagrama.settings.v1', withTextPreferences(DEFAULTS, preferredTextStyle))));
-const resetBaseline = createResetBaseline(editorSettings(read(BASELINE_KEY, withTextPreferences(DEFAULTS, preferredTextStyle))));
+const newSheet = () => withTextPreferences({ ...DEFAULTS, ...printMarginDefaults }, preferredTextStyle);
+let settings = editorSettings(read(SETTINGS_KEY, read('pentagrama.settings.v1', newSheet())));
+const resetBaseline = createResetBaseline(editorSettings(read(BASELINE_KEY, newSheet())));
 let handledHash;
 let library = normalizeLibrary(read(LIBRARY_KEY, {}));
 let languageChoice = read(LANGUAGE_KEY, 'auto');
@@ -343,7 +345,7 @@ function restoreFromHash({ initial = false } = {}) {
   if (initial && !handledHash) return true;
   finishHistoryGroup();
   try {
-    settings = handledHash ? resetBaseline.capture(editorSettings(withEmptyTextPreferences(resetBaseline.fromHash(handledHash, settings), preferredTextStyle))) : resetBaseline.capture(withTextPreferences(DEFAULTS, preferredTextStyle));
+    settings = handledHash ? resetBaseline.capture(editorSettings(withEmptyTextPreferences(resetBaseline.fromHash(handledHash, settings), preferredTextStyle))) : resetBaseline.capture(newSheet());
     const localFooter = history.state?.pentagramaFooter;
     if (localFooter && typeof localFooter === 'object' && localFooter.current && localFooter.baseline) {
       const baseline = resetBaseline.restore();

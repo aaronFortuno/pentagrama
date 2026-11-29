@@ -1,5 +1,9 @@
 # Canvis
 
+## Pendent de publicar
+
+- El marge inicial dels A4 és de 15 mm. Els controls comuns mantenen els marges aparellats i els de doble cara, i els codis antics recuperen la seva geometria.
+
 ## 2.8.4 · 2026-11-12
 
 - Les noves estadístiques d’ús s’envien a una instància pròpia d’Umami, tant a l’editor com al catàleg i a les fitxes de plantilles.
